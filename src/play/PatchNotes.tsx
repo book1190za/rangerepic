@@ -7,6 +7,17 @@ type Note = { date: string; version: string; title: string; category: Exclude<Ca
 
 const notes: Note[] = [
   {
+    date: '02 JAN 2027', version: 'MOBILE ARMORY TOUCH & READABILITY', title: 'ปรับหน้าคลังเกียร์ให้ใช้งานบนมือถือสะดวกขึ้น', category: 'gameplay', tag: 'MOBILE UI', isNew: true,
+    summary: 'ปรับพื้นที่เลือกช่องเกียร์และปุ่มจัดการอุปกรณ์ให้เหมาะกับหน้าจอสัมผัสขนาดเล็ก โดยไม่เปลี่ยนค่าสถานะหรือกติกาการต่อสู้',
+    items: [
+      'จัดช่องอาวุธ เกราะ และเครื่องประดับเป็นตาราง 2 คอลัมน์บนมือถือ ลดการเลื่อนหน้าจอแนวตั้ง',
+      'เพิ่มความสูงปุ่มสวมใส่ ถอด และตีบวกให้แตะได้ง่ายขึ้น',
+      'ป้องกันชื่อเกียร์และรายละเอียดที่ยาวดันการ์ดล้นหน้าจอด้วยการตัดบรรทัด',
+      'เพิ่ม Regression Test ตรวจ CSS responsive และขนาดเป้าหมายสัมผัสขั้นต่ำ',
+    ],
+  },
+
+  {
     date: '02 JAN 2027', version: 'FOUR-SLOT FORMATION & TEAM NAVIGATION', title: 'ปรับระบบจัดทีมต่อสู้เป็น 4 ช่อง', category: 'gameplay', tag: 'TEAM FORMATION', isNew: true,
     summary: 'อัปเดตหน้าล็อบบี้และระบบจัดทีมให้ใช้ Formation จริงสำหรับการต่อสู้ พร้อมแก้เส้นทางหน้า Team ให้ตรงกับ URL ของเว็บไซต์',
     items: [
