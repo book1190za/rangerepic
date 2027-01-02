@@ -5,7 +5,7 @@ const css = await readFile('src/play/player.css', 'utf8')
 const page = await readFile('src/play/GearPage.tsx', 'utf8')
 const notes = await readFile('src/play/PatchNotes.tsx', 'utf8')
 
-assert.match(css, /\\.rd-armory-slots>div\\{grid-template-columns:repeat\\(2,minmax\\(0,1fr\\)\\)\\}/, 'mobile gear slots must use a compact two-column layout')
+assert.ok(css.includes('.rd-armory-slots>div{grid-template-columns:repeat(2,minmax(0,1fr))}'), 'mobile gear slots must use a compact two-column layout')
 assert.match(css, /\.rd-armory-item footer button\{min-height:44px;flex:1 1 110px\}/, 'mobile gear actions must have touch-friendly 44px minimum height')
 assert.match(css, /\.rd-armory-item-top b,\.rd-armory-item-top small\{overflow-wrap:anywhere\}/, 'long gear names and metadata must wrap instead of overflowing')
 assert.match(page, /onClick=\{runUnequip\}/, 'unequip action remains wired')
