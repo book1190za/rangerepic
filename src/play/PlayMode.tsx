@@ -95,6 +95,8 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   const [battleEnemies, setBattleEnemies] = useState<GameplayEnemy[]>([])
   const [formation, setFormation] = useState<Formation>([emptyTeam(), emptyTeam()])
   const [stage, setStage] = useState<Page | 'loading' | 'battle'>(pageFromPath)
+  const goToTeam = () => { history.pushState({}, '', appRoute('team')); setStage('team') }
+  const goToLobby = () => { history.pushState({}, '', appRoute()); setStage('lobby') }
   const [ready, setReady] = useState(false)
   const [onlinePlayers, setOnlinePlayers] = useState<number | null>(null)
   const [ownershipReady, setOwnershipReady] = useState(false)
@@ -549,7 +551,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
           <button className={stage === 'lobby' ? 'active' : ''} onClick={() => setStage('lobby')}><b>⌂</b><span>{ui("lobby")}</span></button>
           <button className={stage === 'stages' ? 'active' : ''} onClick={() => setStage('stages')}><b>⚔</b><span>{ui("navStages")}</span></button>
           <button className={stage === 'characters' ? 'active' : ''} onClick={() => setStage('characters')}><b>♙</b><span>{ui("navCharacters")}</span></button>
-          <button className={stage === 'setup' || stage === 'team' ? 'active' : ''} onClick={() => setStage('team')}><b>✥</b><span>{ui("navTeam")}</span></button>
+          <button className={stage === 'setup' || stage === 'team' ? 'active' : ''} onClick={goToTeam}><b>✥</b><span>{ui("navTeam")}</span></button>
           <button className={stage === 'gacha' ? 'active' : ''} onClick={() => setStage('gacha')}><b>✦</b><span>GACHA</span></button>
           <button className={stage === 'gear' ? 'active' : ''} onClick={() => setStage('gear')}><b>⚒</b><span>ARMORY</span></button>
           <button className={stage === 'guild' ? 'active' : ''} onClick={() => setStage('guild')}><b>♛</b><span>GUILD</span></button>
@@ -560,7 +562,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
           {notice && <p className="ep-notice" role="status">{notice}</p>}
           {loadError ? <div className="ep-load-state" role="alert"><h1>ยังไม่สามารถโหลดตัวละครได้</h1><p>{loadError}</p><button className="ep-primary" onClick={() => setAttempt(a => a + 1)}>โหลดใหม่</button></div>
             : !ready ? <div className="ep-load-state" role="status"><div className="pa-spinner" /><p>กำลังโหลดตัวละครและคลาส…</p></div>
-            : stage === 'lobby' ? <Lobby data={ownedData} formation={formation} onBattle={() => setStage('stages')} onCharacters={() => setStage('characters')} onTeam={() => setStage('team')} onGuild={() => setStage('guild')} onPatchNotes={() => { history.pushState({}, '', '/patch-notes'); setStage('patchnotes') }} onDailyQuests={() => { history.pushState({}, '', appRoute('daily-quests')); setStage('dailyquests') }} onTower={() => { history.pushState({}, '', appRoute('tower')); setStage('tower') }} />
+            : stage === 'lobby' ? <Lobby data={ownedData} formation={formation} onBattle={() => setStage('stages')} onCharacters={() => setStage('characters')} onTeam={goToTeam} onGuild={() => setStage('guild')} onPatchNotes={() => { history.pushState({}, '', '/patch-notes'); setStage('patchnotes') }} onDailyQuests={() => { history.pushState({}, '', appRoute('daily-quests')); setStage('dailyquests') }} onTower={() => { history.pushState({}, '', appRoute('tower')); setStage('tower') }} />
             : stage === 'stages' ? <StageSelection stages={stages} enemies={enemies} onBack={() => setStage('lobby')} onSelect={picked => { setTowerMode(false); setBattleEnemies([]); setSelectedStage(picked); setStage('setup') }} />
             : stage === 'tower' ? <TowerPage onBack={() => { history.pushState({}, '', appRoute()); setStage('lobby') }} onStart={startTowerFloor} />
             : stage === 'gacha' ? <GachaPage data={data} onBack={() => setStage('lobby')} />
@@ -573,7 +575,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
               setNotice(`เลือก ${nameOf(row)} แล้ว สามารถเพิ่มตัวละครนี้เข้าทีมได้`)
               setStage('setup')
             }} />
-            : <TeamBuilder data={ownedData} formation={formation} setFormation={setFormation} onStart={() => void start()} onDone={() => setStage('lobby')} busy={stage === 'loading' || !ownershipReady} message={ownershipError || (!ownershipReady ? 'กำลังตรวจสอบสิทธิ์ตัวละครจากเซิร์ฟเวอร์…' : message)} playerOnly={stage === 'setup' && !!selectedStage} manageOnly={stage === 'team'} stageName={selectedStage ? localizedName(selectedStage.names, selectedStage.id) : ''} />}
+            : <TeamBuilder data={ownedData} formation={formation} setFormation={setFormation} onStart={() => void start()} onDone={goToLobby} busy={stage === 'loading' || !ownershipReady} message={ownershipError || (!ownershipReady ? 'กำลังตรวจสอบสิทธิ์ตัวละครจากเซิร์ฟเวอร์…' : message)} playerOnly={stage === 'setup' && !!selectedStage} manageOnly={stage === 'team'} stageName={selectedStage ? localizedName(selectedStage.names, selectedStage.id) : ''} />}
         </main>
       </div>
     </div>
