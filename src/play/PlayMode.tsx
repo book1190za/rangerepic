@@ -44,7 +44,7 @@ import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLe
 import { syncPlayerGear } from './gearApi'
 import { enemyBattleStats, playerBattleStats } from './stageBattleSimulation'
 
-type Page = 'lobby' | 'stages' | 'tower' | 'setup' | 'characters' | 'gacha' | 'gear' | 'guild' | 'patchnotes' | 'dailyquests'
+type Page = 'lobby' | 'stages' | 'team' | 'tower' | 'setup' | 'characters' | 'gacha' | 'gear' | 'guild' | 'patchnotes' | 'dailyquests'
 const APP_BASE_PATH = (() => {
   const manifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')
   try {
@@ -55,7 +55,7 @@ const APP_BASE_PATH = (() => {
 const appRoute = (path = '') => APP_BASE_PATH + path.replace(/^\/+/, '')
 const pageFromPath = (): Page => {
   const path = location.pathname.replace(/\/+$/, '').toLowerCase()
-  return path.endsWith('/stages') || path.endsWith('/team') ? 'stages' : path.endsWith('/characters') ? 'characters' : path.endsWith('/gacha') ? 'gacha' : path.endsWith('/gear') ? 'gear' : path.endsWith('/guild') ? 'guild' : path.endsWith('/patch-notes') ? 'patchnotes' : path.endsWith('/daily-quests') ? 'dailyquests' : path.endsWith('/tower') ? 'tower' : 'lobby'
+  return path.endsWith('/stages') ? 'stages' : path.endsWith('/team') ? 'team' : path.endsWith('/characters') ? 'characters' : path.endsWith('/gacha') ? 'gacha' : path.endsWith('/gear') ? 'gear' : path.endsWith('/guild') ? 'guild' : path.endsWith('/patch-notes') ? 'patchnotes' : path.endsWith('/daily-quests') ? 'dailyquests' : path.endsWith('/tower') ? 'tower' : 'lobby'
 }
 const FORMATION_KEY = 'lr:formation'
 const MAX_CANVAS_W = 2560
@@ -549,7 +549,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
           <button className={stage === 'lobby' ? 'active' : ''} onClick={() => setStage('lobby')}><b>⌂</b><span>{ui("lobby")}</span></button>
           <button className={stage === 'stages' ? 'active' : ''} onClick={() => setStage('stages')}><b>⚔</b><span>{ui("navStages")}</span></button>
           <button className={stage === 'characters' ? 'active' : ''} onClick={() => setStage('characters')}><b>♙</b><span>{ui("navCharacters")}</span></button>
-          <button className={stage === 'setup' || stage === 'stages' ? 'active' : ''} onClick={() => setStage('stages')}><b>✥</b><span>{ui("navTeam")}</span></button>
+          <button className={stage === 'setup' || stage === 'team' ? 'active' : ''} onClick={() => setStage('team')}><b>✥</b><span>{ui("navTeam")}</span></button>
           <button className={stage === 'gacha' ? 'active' : ''} onClick={() => setStage('gacha')}><b>✦</b><span>GACHA</span></button>
           <button className={stage === 'gear' ? 'active' : ''} onClick={() => setStage('gear')}><b>⚒</b><span>ARMORY</span></button>
           <button className={stage === 'guild' ? 'active' : ''} onClick={() => setStage('guild')}><b>♛</b><span>GUILD</span></button>
@@ -560,7 +560,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
           {notice && <p className="ep-notice" role="status">{notice}</p>}
           {loadError ? <div className="ep-load-state" role="alert"><h1>ยังไม่สามารถโหลดตัวละครได้</h1><p>{loadError}</p><button className="ep-primary" onClick={() => setAttempt(a => a + 1)}>โหลดใหม่</button></div>
             : !ready ? <div className="ep-load-state" role="status"><div className="pa-spinner" /><p>กำลังโหลดตัวละครและคลาส…</p></div>
-            : stage === 'lobby' ? <Lobby data={ownedData} onBattle={() => setStage('stages')} onCharacters={() => setStage('characters')} onTeam={() => setStage('stages')} onGuild={() => setStage('guild')} onPatchNotes={() => { history.pushState({}, '', '/patch-notes'); setStage('patchnotes') }} onDailyQuests={() => { history.pushState({}, '', appRoute('daily-quests')); setStage('dailyquests') }} onTower={() => { history.pushState({}, '', appRoute('tower')); setStage('tower') }} />
+            : stage === 'lobby' ? <Lobby data={ownedData} formation={formation} onBattle={() => setStage('stages')} onCharacters={() => setStage('characters')} onTeam={() => setStage('team')} onGuild={() => setStage('guild')} onPatchNotes={() => { history.pushState({}, '', '/patch-notes'); setStage('patchnotes') }} onDailyQuests={() => { history.pushState({}, '', appRoute('daily-quests')); setStage('dailyquests') }} onTower={() => { history.pushState({}, '', appRoute('tower')); setStage('tower') }} />
             : stage === 'stages' ? <StageSelection stages={stages} enemies={enemies} onBack={() => setStage('lobby')} onSelect={picked => { setTowerMode(false); setBattleEnemies([]); setSelectedStage(picked); setStage('setup') }} />
             : stage === 'tower' ? <TowerPage onBack={() => { history.pushState({}, '', appRoute()); setStage('lobby') }} onStart={startTowerFloor} />
             : stage === 'gacha' ? <GachaPage data={data} onBack={() => setStage('lobby')} />
@@ -573,7 +573,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
               setNotice(`เลือก ${nameOf(row)} แล้ว สามารถเพิ่มตัวละครนี้เข้าทีมได้`)
               setStage('setup')
             }} />
-            : <TeamBuilder data={ownedData} formation={formation} setFormation={setFormation} onStart={() => void start()} busy={stage === 'loading' || !ownershipReady} message={ownershipError || (!ownershipReady ? 'กำลังตรวจสอบสิทธิ์ตัวละครจากเซิร์ฟเวอร์…' : message)} playerOnly={!!selectedStage} stageName={selectedStage ? localizedName(selectedStage.names, selectedStage.id) : ''} />}
+            : <TeamBuilder data={ownedData} formation={formation} setFormation={setFormation} onStart={() => void start()} onDone={() => setStage('lobby')} busy={stage === 'loading' || !ownershipReady} message={ownershipError || (!ownershipReady ? 'กำลังตรวจสอบสิทธิ์ตัวละครจากเซิร์ฟเวอร์…' : message)} playerOnly={stage === 'setup' && !!selectedStage} manageOnly={stage === 'team'} stageName={selectedStage ? localizedName(selectedStage.names, selectedStage.id) : ''} />}
         </main>
       </div>
     </div>
