@@ -43,6 +43,21 @@ for (const item of units) {
   }
   const ranger = JSON.parse(await readFile('public/rangers/' + item.unit + '/ranger.json', 'utf8'))
   assert.equal(ranger.approved, true)
+  const sourceUnit = catalog.characters.flatMap(character => character.units).find(unit => unit.id === item.unit)
+  const sourceStatsAvailable = Number.isFinite(sourceUnit.hp) && sourceUnit.hp > 0 && Number.isFinite(sourceUnit.attack) && sourceUnit.attack > 0
+  const gameInfo = JSON.parse(await readFile('public/rangers/' + item.unit + '/stats.json', 'utf8'))
+  assert.equal(gameInfo.sourceStatsAvailable, sourceStatsAvailable, item.unit + ' source stat availability must be explicit')
+  if (sourceStatsAvailable) {
+    assert.equal(cls.statProvenance.kind, 'source-derived', item.unit + ' must identify source-derived combat stats')
+    assert.equal(gameInfo.stats.hp.initial, sourceUnit.hp)
+    assert.equal(gameInfo.stats.atk.initial, sourceUnit.attack)
+  } else {
+    assert.equal(cls.statProvenance.kind, 'balance-derived', item.unit + ' must not misrepresent fallback values as original stats')
+    assert.match(cls.statProvenance.note, /not original LINE Rangers stats/)
+    assert.equal(gameInfo.stats.hp.initial, null)
+    assert.equal(gameInfo.stats.atk.initial, null)
+    assert.match(gameInfo.sourceStatsNote, /absent from the source catalog/)
+  }
   for (const file of ['body.sam','body.png','body.plist','thumb.png']) {
     await readFile('public/rangers/' + item.unit + '/' + file)
   }
