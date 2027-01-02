@@ -1,8 +1,7 @@
-import { readFile } from 'node:fs/promises'
-const root = process.cwd()
-const [migration, secondCodeMigration, edge, api, modal, play, selection, notes] = await Promise.all([
+import { readFile, readdir } from 'node:fs/promises'
+const [migrationFiles, migration, edge, api, modal, play, selection, notes] = await Promise.all([
+  readdir('supabase/migrations'),
   readFile('supabase/migrations/20270101061525_first_clear_rewards_and_code_redemption.sql', 'utf8'),
-  readFile('supabase/migrations/20270102130000_add_second_community_gift_code.sql', 'utf8'),
   readFile('supabase/functions/player-stage-battle/index.ts', 'utf8'),
   readFile('src/play/stageBattleApi.ts', 'utf8'),
   readFile('src/play/RedeemCode.tsx', 'utf8'),
@@ -11,13 +10,13 @@ const [migration, secondCodeMigration, edge, api, modal, play, selection, notes]
   readFile('src/play/PatchNotes.tsx', 'utf8'),
 ])
 const assert = (ok, label) => { console.log((ok ? '✓ ' : '✗ ') + label); if (!ok) process.exitCode = 1 }
+assert(migrationFiles.includes('20270102130000_reapply_increased_gacha_odds_and_daily_income.sql'), 'the distinct gacha and daily-income migration is preserved')
+assert(!migrationFiles.includes('20270102130000_add_second_community_gift_code.sql'), 'the duplicate community gift-code migration is removed')
 assert(migration.includes('if v_first_clear then') && migration.includes("values (p_user_id, 'exp_tome', 1), (p_user_id, 'basic_stone', 1)"), 'guaranteed consumables are awarded only on the first stage clear')
 assert(migration.includes("values (p_user_id, 'advanced_stone', 1)") && migration.includes('if v_battle.stage_order % 5 = 0 then'), 'first-clear boss stages include the advanced stone reward')
 assert(migration.includes('create table if not exists private.redemption_codes') && migration.includes('create table if not exists private.player_code_redemptions'), 'promo code and redemption ledger stay in the private schema')
 assert(migration.includes('primary key (user_id, code)'), 'a database uniqueness constraint prevents one account redeeming the same code twice')
 assert(migration.includes("values ('DARK2027', 300, 30000, null, true)"), 'the starter code grants 300 gems and 30000 gold')
-assert(secondCodeMigration.includes("values ('DARKGIFT27', 150, 15000, null, true)"), 'the second community code grants a balanced 150 gems and 15000 gold')
-assert(secondCodeMigration.includes('on conflict (code) do nothing'), 'the second code seed is safe to re-apply')
 assert(migration.includes('for update') && migration.includes('v_code.max_redemptions'), 'code capacity and redemption are serialized server-side')
 assert(migration.includes('revoke all on function private.player_redeem_code(uuid, text) from public, anon, authenticated'), 'redemption RPC is not callable by browser roles')
 assert(edge.includes('body.action === "redeem_code"') && edge.includes('player_redeem_code'), 'authenticated Edge Function routes code claims to the database')
