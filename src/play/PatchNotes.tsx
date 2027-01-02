@@ -3,9 +3,41 @@ import './patch-notes.css'
 
 type Category = 'all' | 'gameplay' | 'characters' | 'security' | 'system'
 type PatchCharacter = { id: string; name: string }
-type Note = { date: string; version: string; title: string; category: Exclude<Category, 'all'>; tag: string; summary: string; items: string[]; characters?: PatchCharacter[] }
+type Note = { date: string; version: string; title: string; category: Exclude<Category, 'all'>; tag: string; summary: string; items: string[]; characters?: PatchCharacter[]; isNew?: boolean }
 
 const notes: Note[] = [
+  {
+    date: '02 JAN 2027', version: 'FOUR-SLOT FORMATION & TEAM NAVIGATION', title: 'ปรับระบบจัดทีมต่อสู้เป็น 4 ช่อง', category: 'gameplay', tag: 'TEAM FORMATION', isNew: true,
+    summary: 'อัปเดตหน้าล็อบบี้และระบบจัดทีมให้ใช้ Formation จริงสำหรับการต่อสู้ พร้อมแก้เส้นทางหน้า Team ให้ตรงกับ URL ของเว็บไซต์',
+    items: [
+      'เปลี่ยนจากการจัดแสดงเรนเจอร์ 3 ช่องแบบเดิม เป็นทีมต่อสู้ Formation 4 ช่อง',
+      'เพิ่มหน้า Team Management สำหรับเลือกและจัดตำแหน่งตัวละครที่บัญชีเป็นเจ้าของ',
+      'ปุ่ม Team จากเมนูหลักและหน้าล็อบบี้เปิดหน้า /team โดยตรง',
+      'เมื่อกดยืนยันกลับล็อบบี้ URL จะกลับหน้าหลัก และรีเฟรชหน้าเว็บแล้วยังคงเปิดหน้าที่ตรงกับ URL',
+      'เพิ่ม Regression Test ตรวจการนำทางระหว่างล็อบบี้กับหน้า Team',
+    ],
+  },
+  {
+    date: '02 JAN 2027', version: 'MIKU COLLAB DATA TRANSPARENCY', title: 'ปรับข้อมูลคอลแลป Miku ให้ระบุที่มาค่าสถานะชัดเจน', category: 'characters', tag: 'COLLAB DATA', isNew: true,
+    summary: 'ตรวจสอบตัวละครคอลแลป 4 ตัวละคร 7 รูปแบบภาพ และแยกค่าสถานะต้นฉบับออกจากค่าปรับสมดุลที่ใช้ใน RangersDark',
+    items: [
+      'คงตัวละคร Hatsune Miku, Snow Miku, Megurine Luka และ Kagamine Rin พร้อมรูปแบบภาพต้นฉบับที่มีในระบบ',
+      'ระบุชัดเจนว่า HP/ATK ต้นฉบับของ Luka และ Rin ยังไม่มีข้อมูลแหล่งที่มายืนยัน',
+      'ค่าตัวเลขที่จำเป็นต่อการเล่นของ Luka และ Rin ถูกระบุเป็นค่าปรับสมดุลของ RangersDark ไม่อ้างว่าเป็นค่าสถานะต้นฉบับ',
+      'เพิ่มขั้นตอนสร้างข้อมูลคอลแลปใหม่ก่อน Build ทั้ง Cloudflare Pages และ GitHub Pages',
+    ],
+  },
+  {
+    date: '02 JAN 2027', version: 'GEAR SUMMON SERVER SAFETY', title: 'ตรวจความปลอดภัยการสุ่มเกียร์และการหักทอง', category: 'system', tag: 'GEAR ECONOMY', isNew: true,
+    summary: 'ปรับชุดตรวจสอบให้ยืนยันกติกาการสุ่มเกียร์จาก Migration ฝั่งเซิร์ฟเวอร์ล่าสุด ไม่อ้างอิงกติกาจากไฟล์เก่า',
+    items: [
+      'ราคาสุ่มเกียร์ 10,000 Gold ต่อครั้ง และ 100,000 Gold ต่อ 10 ครั้ง ต้องตรงกับหน้าจอและคำสั่งเซิร์ฟเวอร์',
+      'ตรวจ Request ID ไม่ให้คำขอสุ่มซ้ำของบัญชีเดียวกันถูกบันทึกซ้ำ',
+      'ตรวจการล็อกโปรไฟล์ผู้เล่นก่อนหัก Gold เพื่อป้องกันการใช้ยอดเงินชนกันจากคำขอพร้อมกัน',
+      'เพิ่ม Regression Test ตรวจสัญญาระบบจาก Migration ที่ใช้งานจริง',
+    ],
+  },
+
   {
     date: '02 JAN 2027', version: 'ELEMENTAL ADVANTAGE SYSTEM', title: 'เพิ่มระบบแพ้ชนะธาตุในการต่อสู้', category: 'gameplay', tag: 'BATTLE ELEMENTS',
     summary: 'เพิ่มผลแพ้ชนะธาตุให้การต่อสู้ Gameplay V1 ทั้งการโจมตีปกติและสกิล โดยให้ไคลเอนต์และเซิร์ฟเวอร์คำนวณตรงกัน',
@@ -422,7 +454,7 @@ export default function PatchNotes({ onBack }: { onBack: () => void }) {
       {visible.map((note, index) => <article className="rd-patch-card" key={note.title}>
         <div className="rd-patch-card-rail"><span>{String(visible.length - index).padStart(2, '0')}</span><i /></div>
         <div className="rd-patch-card-main">
-          <div className="rd-patch-card-top"><span className={'rd-patch-tag tag-' + note.category}>{note.tag}</span><time>{note.date}</time></div>
+          <div className="rd-patch-card-top"><span className={'rd-patch-tag tag-' + note.category}>{note.tag}</span><div className="rd-patch-card-meta">{note.isNew ? <span className="rd-patch-new">NEW</span> : null}<time>{note.date}</time></div></div>
           {note.characters?.length ? <div className="rd-patch-character-strip" aria-label="ตัวละครที่เกี่ยวข้องกับการอัปเดต">{note.characters.map(character => <figure key={character.id}><img src={'/rangers/' + character.id + '/thumb.png'} alt={character.name} loading="lazy" /><figcaption>{character.name}</figcaption></figure>)}</div> : null}
           <div className="rd-patch-title-row"><h3>{note.title}</h3><span className="rd-patch-version">{note.version}</span></div>
           <p className="rd-patch-summary">{note.summary}</p>
