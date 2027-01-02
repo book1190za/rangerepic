@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { groupPlayerCharacters, type RangerData } from './playerRoster'
+import { useEffect, useState } from 'react'
+import { groupPlayerCharacters, SLOT_KEYS, type Formation, type RangerData } from './playerRoster'
 import { accountRank, expToNext, loadProfile, saveProfile, type Profile } from './profile'
 import HeroArt from './HeroArt'
 import { nameOf } from './ClassSelection'
@@ -7,20 +7,11 @@ import { useLang } from './uiText'
 import './player.css'
 import './lobby-clean.css'
 
-const SHOWCASE_KEY = 'lr:lobby-ranger-showcase:v1'
-function readShowcase(): string[] { try { const value = JSON.parse(localStorage.getItem(SHOWCASE_KEY) ?? '[]'); return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string').slice(0, 3) : [] } catch { return [] } }
-
-export default function Lobby({ data, onBattle, onCharacters, onTeam, onGuild, onPatchNotes, onDailyQuests, onTower }: { data: RangerData[]; onBattle: () => void; onCharacters: () => void; onTeam: () => void; onGuild: () => void; onPatchNotes: () => void; onDailyQuests: () => void; onTower: () => void }) {
+export default function Lobby({ data, formation, onBattle, onCharacters, onTeam, onGuild, onPatchNotes, onDailyQuests, onTower }: { data: RangerData[]; formation: Formation; onBattle: () => void; onCharacters: () => void; onTeam: () => void; onGuild: () => void; onPatchNotes: () => void; onDailyQuests: () => void; onTower: () => void }) {
   useLang()
   const groups = groupPlayerCharacters(data)
-  const [showcaseIds, setShowcaseIds] = useState<string[]>(readShowcase)
-  const showcase = useMemo(() => {
-    const seen = new Set<string>()
-    return showcaseIds.flatMap(id => { const row = data.find(item => item.gameplayCharacter.id === id); if (!row || seen.has(row.gameplayCharacter.id)) return []; seen.add(row.gameplayCharacter.id); return [row] }).slice(0, 3)
-  }, [data, showcaseIds])
-  const hero = showcase[0] ?? data[0]
-  useEffect(() => { const valid = showcaseIds.filter(id => data.some(row => row.gameplayCharacter.id === id)).slice(0, 3); if (valid.length !== showcaseIds.length) setShowcaseIds(valid); try { localStorage.setItem(SHOWCASE_KEY, JSON.stringify(valid)) } catch { /* optional local cache */ } }, [data, showcaseIds])
-  const chooseShowcase = (slot: number, id: string) => setShowcaseIds(current => { const next = [...current]; while (next.length <= slot) next.push(''); if (id && next.some((value, index) => index !== slot && value === id)) return current; next[slot] = id; return next.filter(Boolean).slice(0, 3) })
+  const teamRows = SLOT_KEYS.map(slot => data.find(item => item.playId === formation[0][slot]) ?? null)
+  const hero = teamRows.find((row): row is RangerData => row !== null) ?? data[0]
   const [profile, setProfile] = useState<Profile>(() => loadProfile())
   useEffect(() => {
     const refresh = () => { const next = loadProfile(); saveProfile(next); setProfile(next) }
@@ -47,13 +38,13 @@ export default function Lobby({ data, onBattle, onCharacters, onTeam, onGuild, o
       <div className="rd-clean-portrait"><div className="rd-clean-ring" />{hero && <HeroArt id={hero.item.id} config={hero.config} />}<span>YOUR RANGER SHOWCASE</span></div>
     </section>
 
-    <section className="rd-showcase-panel" aria-label="เรนเจอร์แสดงในล็อบบี้">
-      <div className="rd-showcase-heading"><div><small>MY LOBBY DISPLAY</small><h2>เรนเจอร์ของฉัน</h2><p>เลือกเรนเจอร์ที่คุณเป็นเจ้าของได้สูงสุด 3 ตัว เพื่อแสดงในล็อบบี้</p></div><span>{showcase.length} / 3</span></div>
-      <div className="rd-showcase-grid">{[0,1,2].map(slot => { const row = showcase[slot]; const used = new Set(showcase.filter(Boolean).map(item => item.gameplayCharacter.id)); return <article className={'rd-showcase-slot' + (row ? ' is-filled' : '')} key={slot}>
+    <section className="rd-showcase-panel" aria-label="ทีมเรนเจอร์ที่ใช้ต่อสู้">
+      <div className="rd-showcase-heading"><div><small>ACTIVE BATTLE FORMATION</small><h2>ทีมเรนเจอร์ของฉัน</h2><p>แสดงทีมที่บันทึกไว้สำหรับต่อสู้จริง · แนวหน้า 2 ตัว และแนวหลัง 2 ตัว</p></div><span>{teamRows.filter(Boolean).length} / 4</span></div>
+      <div className="rd-showcase-grid rd-showcase-grid-four">{teamRows.map((row, slot) => <article className={'rd-showcase-slot' + (row ? ' is-filled' : '')} key={SLOT_KEYS[slot]}>
         {row ? <><div className="rd-showcase-art"><HeroArt id={row.item.id} config={row.config} /></div><strong>{nameOf(row)}</strong></> : <><span className="rd-showcase-empty">＋</span><strong>ช่องว่าง {slot + 1}</strong></>}
-        <label htmlFor={'rd-showcase-' + slot}>เลือกเรนเจอร์</label><select id={'rd-showcase-' + slot} value={row?.gameplayCharacter.id ?? ''} onChange={event => chooseShowcase(slot, event.target.value)}><option value="">ไม่แสดง</option>{groups.filter(group => !used.has(group.character.id) || group.character.id === row?.gameplayCharacter.id).map(group => <option key={group.character.id} value={group.character.id}>{group.character.names?.th || group.character.names?.en || group.character.id}</option>)}</select>
-      </article> })}</div>
-      <small className="rd-showcase-save-hint">บันทึกการเลือกอัตโนมัติในอุปกรณ์นี้ · แสดงเฉพาะเรนเจอร์ที่บัญชีมีสิทธิ์ครอบครอง</small>
+        <small className="rd-showcase-position">{slot < 2 ? 'แนวหน้า' : 'แนวหลัง'} · {slot % 2 + 1}</small>
+      </article>)}</div>
+      <small className="rd-showcase-save-hint">ข้อมูลนี้ซิงก์จาก Formation โดยตรง · เปลี่ยนทีมได้ที่ปุ่มจัดทีมเรนเจอร์</small>
     </section>
 
     <section className="rd-clean-account">
