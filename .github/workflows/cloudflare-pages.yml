@@ -58,6 +58,9 @@ jobs:
       - name: Import curated normal human-style LINE Rangers as playable characters
         run: node scripts/import-regular-rangers.mjs
 
+      - name: Regenerate Miku collaboration gameplay with explicit source-stat provenance
+        run: node scripts/import-miku-gameplay.mjs
+
       - name: Verify canonical signup and password-reset redirects
         run: npm run test:auth-redirect
 
