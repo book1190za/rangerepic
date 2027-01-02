@@ -271,6 +271,11 @@ export interface GameplayClass {
   role: string
   names: LocalizedNames
   stats: GameplayStats
+  /** Explicitly distinguishes source-scaled values from RangersDark balance values. */
+  statProvenance?: {
+    kind: 'source-derived' | 'balance-derived'
+    note: string
+  }
   normalAttack: NormalAttackDef
   normalSupport: NormalSupportDef
   /** Optional runtime gate used by enemy adapters. Player classes default to enabled. */
